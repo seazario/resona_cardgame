@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import './App.css';
 import GameSetup from './components/GameSetup';
 import GameBoard from './components/GameBoard';
 import PlayerTurn from './components/PlayerTurn';
 import EventModal from './components/EventModal';
+import PlayerRanking from './components/PlayerRanking';
+import GameHeader from './components/GameHeader';
 
 function App() {
   const [gameState, setGameState] = useState('setup'); // 'setup', 'playing', 'finished'
@@ -18,6 +20,7 @@ function App() {
   });
   const [showEvent, setShowEvent] = useState(false);
   const [currentEvent, setCurrentEvent] = useState(null);
+  const [showRanking, setShowRanking] = useState(false);
 
   // プレイヤー初期設定
   const initializePlayers = (playersData) => {
@@ -246,41 +249,132 @@ function App() {
       
       {gameState === 'playing' && (
         <div className="game-container">
-          <GameBoard 
+          {/* ヘッダー */}
+          <GameHeader 
             players={players}
-            currentPlayerIndex={currentPlayerIndex}
             roundNumber={roundNumber}
             gameData={gameData}
+            onShowRanking={() => setShowRanking(true)}
+            onShowSettings={() => console.log('Settings clicked')}
           />
           
-          <PlayerTurn
-            player={players[currentPlayerIndex]}
-            onNextTurn={nextTurn}
-            onTriggerEvent={() => triggerPersonalEvent(players[currentPlayerIndex].id)}
-            setPlayers={setPlayers}
-            players={players}
-            currentPlayerIndex={currentPlayerIndex}
-          />
+          <div style={{ padding: '20px' }}>
+            <GameBoard 
+              players={players}
+              currentPlayerIndex={currentPlayerIndex}
+              roundNumber={roundNumber}
+              gameData={gameData}
+            />
+            
+            <PlayerTurn
+              player={players[currentPlayerIndex]}
+              onNextTurn={nextTurn}
+              onTriggerEvent={() => triggerPersonalEvent(players[currentPlayerIndex].id)}
+              setPlayers={setPlayers}
+              players={players}
+              currentPlayerIndex={currentPlayerIndex}
+            />
+          </div>
         </div>
       )}
 
       {gameState === 'finished' && (
-        <div className="game-finished">
-          <h1>🏆 ゲーム終了！</h1>
-          <div className="final-rankings">
-            {players
-              .sort((a, b) => b.totalAssets - a.totalAssets)
-              .map((player, index) => (
-                <div key={player.id} className={`rank-${index + 1}`}>
-                  <span className="rank-badge">
-                    {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🏅'}
-                  </span>
-                  <span className="player-name">{player.name}</span>
-                  <span className="final-assets">
-                    {player.totalAssets.toLocaleString()}円
-                  </span>
-                </div>
-              ))}
+        <div className="game-finished" style={{
+          background: 'linear-gradient(135deg, #667eea, #764ba2)',
+          minHeight: '100vh',
+          padding: '20px',
+          color: 'white'
+        }}>
+          <div style={{
+            textAlign: 'center',
+            marginBottom: '30px'
+          }}>
+            <h1 style={{
+              fontSize: '2.5rem',
+              marginBottom: '10px',
+              textShadow: '2px 2px 4px rgba(0,0,0,0.3)'
+            }}>
+              🎉 ゲーム終了！ 🎉
+            </h1>
+            <p style={{
+              fontSize: '1.2rem',
+              opacity: 0.9
+            }}>
+              {roundNumber}ラウンドお疲れさまでした！
+            </p>
+          </div>
+          
+          {/* 詳細ランキング表示 */}
+          <PlayerRanking players={players} showDetailed={true} />
+          
+          {/* 勝者表彰 */}
+          <div style={{
+            textAlign: 'center',
+            marginTop: '30px',
+            background: 'rgba(255, 255, 255, 0.1)',
+            padding: '20px',
+            borderRadius: '15px'
+          }}>
+            <h2 style={{ marginBottom: '15px' }}>
+              🏆 優勝おめでとう！ 🏆
+            </h2>
+            <div style={{
+              fontSize: '1.5rem',
+              fontWeight: 'bold'
+            }}>
+              {players.sort((a, b) => b.totalAssets - a.totalAssets)[0]?.avatar} {' '}
+              {players.sort((a, b) => b.totalAssets - a.totalAssets)[0]?.name}
+            </div>
+            <div style={{
+              fontSize: '1.2rem',
+              marginTop: '10px',
+              color: '#ffd700'
+            }}>
+              最終資産: {players.sort((a, b) => b.totalAssets - a.totalAssets)[0]?.totalAssets.toLocaleString()}円
+            </div>
+          </div>
+          
+          {/* リスタートボタン */}
+          <div style={{
+            textAlign: 'center',
+            marginTop: '30px'
+          }}>
+            <button
+              onClick={() => {
+                setGameState('setup');
+                setPlayers([]);
+                setCurrentPlayerIndex(0);
+                setRoundNumber(1);
+                setGameData({
+                  totalRounds: 10,
+                  currentRound: 1,
+                  globalEvents: [],
+                  marketCondition: 'normal'
+                });
+              }}
+              style={{
+                background: 'linear-gradient(135deg, #48bb78, #38a169)',
+                color: 'white',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '15px 30px',
+                fontSize: '1.1rem',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                boxShadow: '0 8px 20px rgba(0, 0, 0, 0.2)',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseOver={(e) => {
+                e.target.style.transform = 'translateY(-2px)';
+                e.target.style.boxShadow = '0 12px 25px rgba(0, 0, 0, 0.3)';
+              }}
+              onMouseOut={(e) => {
+                e.target.style.transform = 'translateY(0)';
+                e.target.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.2)';
+              }}
+            >
+              🔄 もう一度プレイする
+            </button>
           </div>
         </div>
       )}
@@ -291,6 +385,80 @@ function App() {
           onClose={() => setShowEvent(false)}
           onApply={() => applyEventEffect(currentEvent)}
         />
+      )}
+
+      {/* ランキングモーダル */}
+      {showRanking && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          background: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 2000,
+          padding: '20px'
+        }}>
+          <div style={{
+            background: 'white',
+            borderRadius: '20px',
+            maxWidth: '500px',
+            width: '100%',
+            maxHeight: '90vh',
+            overflow: 'auto',
+            position: 'relative',
+            animation: 'modalSlideIn 0.3s ease-out'
+          }}>
+            <style jsx>{`
+              @keyframes modalSlideIn {
+                0% {
+                  opacity: 0;
+                  transform: scale(0.9) translateY(20px);
+                }
+                100% {
+                  opacity: 1;
+                  transform: scale(1) translateY(0);
+                }
+              }
+            `}</style>
+            
+            {/* 閉じるボタン */}
+            <button
+              onClick={() => setShowRanking(false)}
+              style={{
+                position: 'absolute',
+                top: '15px',
+                right: '15px',
+                background: 'rgba(0, 0, 0, 0.1)',
+                border: 'none',
+                borderRadius: '50%',
+                width: '35px',
+                height: '35px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                fontSize: '1.2rem',
+                color: '#666',
+                zIndex: 2001,
+                transition: 'all 0.2s ease'
+              }}
+              onMouseOver={(e) => {
+                e.target.style.background = 'rgba(0, 0, 0, 0.2)';
+              }}
+              onMouseOut={(e) => {
+                e.target.style.background = 'rgba(0, 0, 0, 0.1)';
+              }}
+            >
+              ✕
+            </button>
+            
+            <PlayerRanking players={players} showDetailed={true} />
+          </div>
+        </div>
       )}
     </div>
   );

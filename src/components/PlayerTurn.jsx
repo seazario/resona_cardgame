@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import soundSystem from '../utils/soundSystem';
 
 function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, currentPlayerIndex }) {
   const [selectedAction, setSelectedAction] = useState(null);
@@ -12,6 +13,11 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
     setIsDrawingCard(false);
     setDrawnCard(null);
   }, [player.id]);
+
+  // サウンドシステムの初期化（初回レンダリング時）
+  useEffect(() => {
+    soundSystem.initialize();
+  }, []);
 
   // 利用可能な株式リスト
   const availableStocks = [
@@ -29,6 +35,9 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
     const totalCost = sharesToBuy * stock.price;
 
     if (sharesToBuy > 0 && player.cash >= totalCost) {
+      // 購入成功音を再生
+      soundSystem.playPurchaseSuccess();
+      
       const updatedPlayers = [...players];
       const playerIndex = updatedPlayers.findIndex(p => p.id === player.id);
       
@@ -49,6 +58,9 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
       if (Math.random() < 0.3) {
         setTimeout(() => onTriggerEvent(), 1000);
       }
+    } else {
+      // エラー音を再生（購入不可の場合）
+      soundSystem.playError();
     }
   };
 
@@ -58,6 +70,9 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
     const totalRevenue = sharesToSell * stock.price;
 
     if (sharesToSell > 0) {
+      // 売却成功音を再生
+      soundSystem.playSellSuccess();
+      
       const updatedPlayers = [...players];
       const playerIndex = updatedPlayers.findIndex(p => p.id === player.id);
       
@@ -73,10 +88,16 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
 
       setPlayers(updatedPlayers);
       setSelectedAction(null);
+    } else {
+      // エラー音を再生（売却不可の場合）
+      soundSystem.playError();
     }
   };
 
   const handleDrawCard = () => {
+    // カード引き音を再生
+    soundSystem.playCardDraw();
+    
     setIsDrawingCard(true);
     
     const cards = [
@@ -91,6 +112,15 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
     setTimeout(() => {
       const randomCard = cards[Math.floor(Math.random() * cards.length)];
       setDrawnCard(randomCard);
+      
+      // カードの種類に応じて効果音を再生
+      if (randomCard.type === 'event' || randomCard.type === 'boost') {
+        // 特別カード（イベント・ブースト）にはレア音
+        soundSystem.playRareCardSuccess();
+      } else {
+        // 通常カードには標準のファンファーレ
+        soundSystem.playCardSuccess();
+      }
       
       // カード効果をプレイヤーに追加
       const updatedPlayers = [...players];
@@ -194,7 +224,10 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
           }}>
             <button 
               className="action-icon-btn buy-btn" 
-              onClick={() => setSelectedAction('buy')}
+              onClick={() => {
+                soundSystem.playButtonClick();
+                setSelectedAction('buy');
+              }}
               style={{
                 background: 'linear-gradient(135deg, #10b981, #059669)',
                 color: 'white',
@@ -219,7 +252,10 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
             
             <button 
               className="action-icon-btn sell-btn"
-              onClick={() => setSelectedAction('sell')}
+              onClick={() => {
+                soundSystem.playButtonClick();
+                setSelectedAction('sell');
+              }}
               disabled={getOwnedStocks().length === 0}
               style={{
                 background: getOwnedStocks().length === 0 ? 'linear-gradient(135deg, #e2e8f0, #cbd5e0)' : 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
@@ -270,7 +306,10 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
             
             <button 
               className="action-icon-btn pass-btn"
-              onClick={() => setSelectedAction('pass')}
+              onClick={() => {
+                soundSystem.playButtonClick();
+                setSelectedAction('pass');
+              }}
               style={{
                 background: 'linear-gradient(135deg, #6b7280, #4b5563)',
                 color: 'white',
@@ -428,7 +467,10 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
               );
             })}
           </div>
-          <button onClick={() => setSelectedAction(null)} style={{
+          <button onClick={() => {
+            soundSystem.playButtonClick();
+            setSelectedAction(null);
+          }} style={{
             marginTop: '15px',
             padding: '10px',
             background: '#e2e8f0',
@@ -472,7 +514,10 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
               );
             })}
           </div>
-          <button onClick={() => setSelectedAction(null)} style={{
+          <button onClick={() => {
+            soundSystem.playButtonClick();
+            setSelectedAction(null);
+          }} style={{
             marginTop: '15px',
             padding: '10px',
             background: '#e2e8f0',
@@ -488,7 +533,10 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
       {selectedAction === 'pass' && (
         <div style={{ textAlign: 'center', marginBottom: '20px' }}>
           <p>今回は何もせず様子を見ます</p>
-          <button onClick={() => setSelectedAction(null)} style={{
+          <button onClick={() => {
+            soundSystem.playButtonClick();
+            setSelectedAction(null);
+          }} style={{
             marginTop: '15px',
             padding: '10px',
             background: '#e2e8f0',
@@ -502,7 +550,10 @@ function PlayerTurn({ player, onNextTurn, onTriggerEvent, setPlayers, players, c
       )}
 
       <button
-        onClick={onNextTurn}
+        onClick={() => {
+          soundSystem.playButtonClick();
+          onNextTurn();
+        }}
         className="next-turn-btn"
       >
         ✅ ターン終了 - 次の人へ
