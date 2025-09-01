@@ -1,0 +1,494 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+  color: #333;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* ゲームセットアップ */
+.game-setup {
+  background: linear-gradient(145deg, #ffffff 0%, #f8f9fa 100%);
+  padding: 40px;
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 40px rgba(255, 255, 255, 0.1) inset;
+  text-align: center;
+  max-width: 500px;
+  width: 100%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.game-setup h1 {
+  color: #2d3748;
+  margin-bottom: 30px;
+  font-size: 2rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.player-setup {
+  margin-bottom: 20px;
+}
+
+.player-input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: 16px;
+  transition: border-color 0.3s;
+}
+
+.player-input:focus {
+  border-color: #4299e1;
+  outline: none;
+}
+
+.start-game-btn {
+  background: linear-gradient(45deg, #ff6b35, #f7931e);
+  color: white;
+  border: none;
+  padding: 15px 30px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 20px;
+  box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.start-game-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(255, 107, 53, 0.4);
+  background: linear-gradient(45deg, #ff8659, #fb9b3a);
+}
+
+/* ゲームメイン画面 - タブレット向け */
+.game-container {
+  width: 100%;
+  max-width: 768px; /* タブレット幅に調整 */
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  height: 100vh;
+  padding: 10px;
+}
+
+/* ゲームボード - コンパクト化 */
+.game-board {
+  background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2), 0 0 20px rgba(255, 255, 255, 0.1) inset;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  max-height: 45vh;
+  overflow-y: auto;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 3px solid #e2e8f0;
+}
+
+.game-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #2d3748;
+}
+
+.round-info {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.round-counter {
+  background: linear-gradient(45deg, #ed64a6, #d53f8c);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: bold;
+}
+
+.market-status {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: bold;
+}
+
+.market-normal { background: #bee3f8; color: #2c5282; }
+.market-bull { background: #c6f6d5; color: #22543d; }
+.market-bear { background: #fed7d7; color: #742a2a; }
+
+/* プレイヤー情報表示 */
+.players-display {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.player-card {
+  background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+  border: 2px solid #cbd5e0;
+  border-radius: 16px;
+  padding: 18px;
+  transition: all 0.4s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.player-card.current-player {
+  border-color: #ff6b35;
+  background: linear-gradient(145deg, #fff5f0 0%, #fed7cc 100%);
+  transform: scale(1.05);
+  box-shadow: 0 10px 30px rgba(255, 107, 53, 0.25), 0 0 15px rgba(255, 107, 53, 0.1) inset;
+}
+
+.player-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.player-name {
+  font-weight: bold;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-rank {
+  font-size: 1.2rem;
+}
+
+.player-assets {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: #4a5568;
+}
+
+.asset-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* プレイヤーターン - タブレット向け */
+.player-turn {
+  background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2), 0 0 20px rgba(255, 255, 255, 0.1) inset;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  max-height: 50vh;
+  overflow-y: auto;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.current-player-header {
+  text-align: center;
+  margin-bottom: 20px;
+  padding: 18px;
+  background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+  color: white;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(45, 55, 72, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.turn-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.action-btn {
+  background: white;
+  border: 2px solid #e2e8f0;
+  padding: 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.action-btn:hover {
+  border-color: #4299e1;
+  background: #ebf8ff;
+  transform: translateY(-1px);
+}
+
+.next-turn-btn {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  border: none;
+  padding: 18px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 20px;
+  transition: all 0.3s ease;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.next-turn-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4);
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+}
+
+/* イベントモーダル */
+.event-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.event-modal {
+  background: white;
+  border-radius: 20px;
+  padding: 30px;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.3s ease;
+}
+
+.event-icon {
+  font-size: 4rem;
+  margin-bottom: 15px;
+}
+
+.event-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: #2d3748;
+}
+
+.event-description {
+  font-size: 1.1rem;
+  color: #4a5568;
+  margin-bottom: 25px;
+  line-height: 1.5;
+}
+
+.event-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.event-btn {
+  padding: 12px 24px;
+  border-radius: 10px;
+  border: none;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.event-btn:hover {
+  transform: translateY(-1px);
+}
+
+.apply-btn {
+  background: linear-gradient(45deg, #48bb78, #38a169);
+  color: white;
+}
+
+.close-btn {
+  background: #e2e8f0;
+  color: #4a5568;
+}
+
+/* ゲーム終了 */
+.game-finished {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  max-width: 600px;
+  width: 100%;
+}
+
+.final-rankings {
+  margin-top: 30px;
+}
+
+.final-rankings > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 10px;
+  font-size: 1.1rem;
+}
+
+.rank-1 { 
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); 
+  color: #7c2d12;
+  font-weight: bold;
+  box-shadow: 0 4px 15px rgba(251, 191, 36, 0.3);
+}
+.rank-2 { 
+  background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%); 
+  color: #374151;
+  font-weight: bold;
+  box-shadow: 0 4px 15px rgba(209, 213, 219, 0.3);
+}
+.rank-3 { 
+  background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%); 
+  color: #ffffff;
+  font-weight: bold;
+  box-shadow: 0 4px 15px rgba(234, 88, 12, 0.3);
+}
+.rank-4 { 
+  background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%); 
+  color: #4a5568;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* アニメーション */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* カードアニメーション */
+@keyframes cardFlip {
+  0%, 100% { transform: rotateY(0deg) scale(1); }
+  50% { transform: rotateY(180deg) scale(1.1); }
+}
+
+@keyframes cardReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotateY(90deg);
+  }
+  50% {
+    transform: scale(1.1) rotateY(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotateY(0deg);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* カード引く時の追加エフェクト */
+.card-drawing-glow {
+  box-shadow: 0 0 30px rgba(255, 107, 53, 0.8), 0 0 60px rgba(247, 147, 30, 0.5);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* アクションボタンホバー効果 */
+.action-icon-btn:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+.action-icon-btn:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+/* タブレット用のタッチ最適化 */
+.action-icon-btn {
+  min-height: 80px;
+  min-width: 80px;
+  touch-action: manipulation;
+}
+
+/* アクションボタンの無効状態 */
+.action-icon-btn:disabled {
+  transform: none;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* レスポンシブ */
+@media (max-width: 768px) {
+  .game-container {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  
+  .players-display {
+    grid-template-columns: 1fr;
+  }
+  
+  .game-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .round-info {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
